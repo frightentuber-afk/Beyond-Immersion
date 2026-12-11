@@ -1,0 +1,118 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidBulkOrder(data) {
+      return data.keys().hasAll([
+          'orderCode', 'userId', 'userEmail', 'customerName', 'country',
+          'address', 'postalCode', 'paymentMethod', 'itemCount',
+          'itemsSummary', 'subtotal', 'shipping', 'total', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderCode', 'userId', 'userEmail', 'customerName', 'country',
+          'address', 'postalCode', 'paymentMethod', 'itemCount',
+          'itemsSummary', 'subtotal', 'shipping', 'total', 'status', 'createdAt'
+        ]) &&
+        data.orderCode is string && data.orderCode.size() >= 4 && data.orderCode.size() <= 24 && data.orderCode.matches('^BI-[0-9]{4,8}$') &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.userEmail is string && data.userEmail.size() >= 5 && data.userEmail.size() <= 160 &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120 &&
+        data.country in ['USA', 'International'] &&
+        data.address is string && data.address.size() >= 5 && data.address.size() <= 240 &&
+        data.postalCode is string && data.postalCode.size() >= 3 && data.postalCode.size() <= 24 &&
+        data.paymentMethod in ['Card', 'Bank Transfer', 'Cash on Delivery'] &&
+        data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 100000 &&
+        data.itemsSummary is string && data.itemsSummary.size() >= 3 && data.itemsSummary.size() <= 500 &&
+        (data.subtotal is int || data.subtotal is float) && data.subtotal > 0 &&
+        (data.shipping is int || data.shipping is float) && data.shipping >= 0 &&
+        (data.total is int || data.total is float) && data.total > 0 &&
+        data.status == 'confirmed' &&
+        data.createdAt == request.time;
+    }
+
+    function isValidBulkOrderItem(data) {
+      return data.keys().hasAll([
+          'userId', 'productId', 'name', 'gsm', 'color', 'size', 'quantity', 'unitPrice'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'productId', 'name', 'gsm', 'color', 'size', 'quantity', 'unitPrice'
+        ]) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.productId is string && data.productId.size() >= 2 && data.productId.size() <= 80 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.gsm in [280, 350, 400] &&
+        data.color is string && data.color.size() >= 2 && data.color.size() <= 60 &&
+        data.size is string && data.size.size() >= 1 && data.size.size() <= 24 &&
+        data.quantity is int && data.quantity >= 1 && data.quantity <= 100000 &&
+        (data.unitPrice is int || data.unitPrice is float) && data.unitPrice > 0;
+    }
+
+    function isValidBulkQuote(data) {
+      return data.keys().hasAll([
+          'quoteCode', 'userId', 'name', 'email', 'productType',
+          'gsm', 'quantity', 'notes', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'quoteCode', 'userId', 'name', 'email', 'productType',
+          'gsm', 'quantity', 'notes', 'status', 'createdAt'
+        ]) &&
+        data.quoteCode is string && data.quoteCode.size() >= 4 && data.quoteCode.size() <= 24 && data.quoteCode.matches('^Q-[0-9]{4,8}$') &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.productType is string && data.productType.size() >= 2 && data.productType.size() <= 80 &&
+        data.gsm in [280, 350, 400] &&
+        data.quantity is int && data.quantity >= 10 && data.quantity <= 1000000 &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.status == 'submitted' &&
+        data.createdAt == request.time;
+    }
+
+    match /bulkOrders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(orderId) && isValidBulkOrder(incoming());
+      allow update, delete: if false;
+
+      match /items/{itemId} {
+        allow get: if isSignedIn() && isValidId(orderId) && isValidId(itemId) &&
+          get(/databases/$(database)/documents/bulkOrders/$(orderId)).data.userId == request.auth.uid;
+        allow list: if isSignedIn() &&
+          get(/databases/$(database)/documents/bulkOrders/$(orderId)).data.userId == request.auth.uid;
+        allow create: if isSignedIn() && isValidId(orderId) && isValidId(itemId) &&
+          isValidBulkOrderItem(incoming()) &&
+          getAfter(/databases/$(database)/documents/bulkOrders/$(orderId)).data.userId == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    match /bulkQuotes/{quoteId} {
+      allow get: if isSignedIn() && isValidId(quoteId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(quoteId) && isValidBulkQuote(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

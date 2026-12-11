@@ -1,0 +1,263 @@
+{
+  "entities": {
+    "BulkOrder": {
+      "title": "BulkOrder",
+      "description": "Authenticated wholesale bulk apparel order submitted by a signed-in buyer.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^BI-[0-9]{4,8}$",
+          "description": "Human-readable bulk order reference code."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Authenticated Firebase user UID of the buyer."
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Verified contact email of the wholesale buyer."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Full name or company contact for delivery."
+        },
+        "country": {
+          "type": "string",
+          "enum": ["USA", "International"],
+          "description": "Shipping destination region."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240,
+          "description": "Street delivery address."
+        },
+        "postalCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "description": "Postal or ZIP code."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Card", "Bank Transfer", "Cash on Delivery"],
+          "description": "Selected wholesale payment method."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Total units ordered across all bulk line items."
+        },
+        "itemsSummary": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500,
+          "description": "Compact readable summary of garments ordered."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Wholesale merchandise subtotal in USD."
+        },
+        "shipping": {
+          "type": "number",
+          "description": "Shipping fee in USD."
+        },
+        "total": {
+          "type": "number",
+          "description": "Total order amount in USD."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "processing", "shipped"],
+          "description": "Current fulfillment status of the bulk order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the bulk order was placed."
+        }
+      },
+      "required": [
+        "orderCode",
+        "userId",
+        "userEmail",
+        "customerName",
+        "country",
+        "address",
+        "postalCode",
+        "paymentMethod",
+        "itemCount",
+        "itemsSummary",
+        "subtotal",
+        "shipping",
+        "total",
+        "status",
+        "createdAt"
+      ]
+    },
+    "BulkOrderItem": {
+      "title": "BulkOrderItem",
+      "description": "Line item belonging to a bulk order.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Owner UID matching parent bulk order."
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Catalog product identifier."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Product title."
+        },
+        "gsm": {
+          "type": "integer",
+          "enum": [280, 350, 400],
+          "description": "Fabric weight in GSM."
+        },
+        "color": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Garment color name."
+        },
+        "size": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Garment size."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Number of units ordered."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit price in USD."
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "name",
+        "gsm",
+        "color",
+        "size",
+        "quantity",
+        "unitPrice"
+      ]
+    },
+    "BulkQuote": {
+      "title": "BulkQuote",
+      "description": "Custom manufacturing and private-label quote inquiry submitted by a signed-in buyer.",
+      "type": "object",
+      "properties": {
+        "quoteCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^Q-[0-9]{4,8}$",
+          "description": "Human-readable quote reference code."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Authenticated Firebase user UID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Buyer or brand name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Contact email address."
+        },
+        "productType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Requested garment category."
+        },
+        "gsm": {
+          "type": "integer",
+          "enum": [280, 350, 400],
+          "description": "Requested fabric density in GSM."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Estimated bulk production quantity (minimum 10)."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Customization, printing, and labeling notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted"],
+          "description": "Quote workflow status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quote was submitted."
+        }
+      },
+      "required": [
+        "quoteCode",
+        "userId",
+        "name",
+        "email",
+        "productType",
+        "gsm",
+        "quantity",
+        "notes",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/bulkOrders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/BulkOrder"
+      },
+      "description": "Private wholesale bulk orders scoped to the authenticated buyer."
+    },
+    "/bulkOrders/{orderId}/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/BulkOrderItem"
+      },
+      "description": "Line items under a bulk order document."
+    },
+    "/bulkQuotes/{quoteId}": {
+      "schema": {
+        "$ref": "#/entities/BulkQuote"
+      },
+      "description": "Private custom manufacturing quote requests scoped to the authenticated buyer."
+    }
+  }
+}

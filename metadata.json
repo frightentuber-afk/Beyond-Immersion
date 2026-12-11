@@ -1,0 +1,6 @@
+{
+  "name": "Beyond Immersion",
+  "description": "Heavyweight cotton-poly apparel and streetwear essentials direct from Beyond Immersion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

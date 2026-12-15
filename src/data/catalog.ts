@@ -1,4 +1,4 @@
-export type PageId = 'retail' | 'bulk' | 'custom' | 'account';
+export type PageId = 'retail' | 'bulk' | 'custom' | 'builder' | 'account';
 
 export type RetailCategoryId = 'all' | 'hoodie' | 'sweatshirt';
 export type BulkCategoryId = 'all' | 'winter' | 'essentials';
@@ -50,14 +50,11 @@ export interface BulkProduct {
 
 export type StoreProduct = RetailProduct | BulkProduct;
 
+import { buildRetailCatalog, RETAIL_OFFICIAL_COLORS } from './retailDrops';
+
 export const HERO_IMAGE = '/src/assets/images/hero_beyond_immersion_1797013591943.jpg';
 
-export const RETAIL_COLORS: ProductColor[] = [
-  { name: 'Black', hex: '#141413' },
-  { name: 'Navy', hex: '#182848' },
-  { name: 'Cream', hex: '#EDE4D3' },
-  { name: 'White', hex: '#FAF9F6' },
-];
+export const RETAIL_COLORS: ProductColor[] = RETAIL_OFFICIAL_COLORS;
 
 export const RETAIL_CATEGORY_TABS: { id: RetailCategoryId; label: string }[] = [
   { id: 'all', label: 'All Anime Drops' },
@@ -96,117 +93,7 @@ const CORE_COLORS: ProductColor[] = [
 
 const APPAREL_SIZES: GarmentSize[] = ['S', 'M', 'L', 'XL', '2XL'];
 
-const IMG_ANIME_RONIN = '/src/assets/images/anime_hoodie_ronin_duo_1797014167739.jpg';
-const IMG_ANIME_KITSUNE = '/src/assets/images/anime_hoodie_kitsune_duo_1797014168410.jpg';
-const IMG_ANIME_MECHA = '/src/assets/images/anime_sweatshirt_mecha_duo_1797014168910.jpg';
-const IMG_ANIME_SHINOBI = '/src/assets/images/anime_hoodie_eclipse_duo_1797014168758.jpg';
-const IMG_ANIME_DRIFTER = '/src/assets/images/anime_sweatshirt_drifter_duo_1797014172196.jpg';
-const IMG_ANIME_ASTRAL = '/src/assets/images/anime_sweatshirt_astral_duo_1797014169686.jpg';
-
-export const RETAIL_PRODUCTS: RetailProduct[] = [
-  {
-    id: 'retail-shadow-ronin-hoodie',
-    kind: 'retail',
-    name: 'Shadow Ronin Anime Hoodie',
-    characterSeries: 'Cyber Ronin Arc',
-    garmentType: 'hoodie',
-    garmentLabel: 'Hoodie',
-    description:
-      '400 GSM heavyweight fleece hoodie featuring high-definition silver and neon-crimson Shadow Ronin chest artwork. Includes free worldwide shipping.',
-    image: IMG_ANIME_RONIN,
-    price: 50,
-    freeShipping: true,
-    gsm: 400,
-    sizes: APPAREL_SIZES,
-    colors: RETAIL_COLORS,
-    tag: 'Free Shipping',
-  },
-  {
-    id: 'retail-crimson-kitsune-hoodie',
-    kind: 'retail',
-    name: 'Crimson Kitsune Anime Hoodie',
-    characterSeries: 'Spirit Mask Series',
-    garmentType: 'hoodie',
-    garmentLabel: 'Hoodie',
-    description:
-      'Heavyweight cotton-poly pullover hoodie printed with intricate Kitsune spirit mask linework in metallic silver and crimson ink. Free shipping included.',
-    image: IMG_ANIME_KITSUNE,
-    price: 50,
-    freeShipping: true,
-    gsm: 400,
-    sizes: APPAREL_SIZES,
-    colors: RETAIL_COLORS,
-    tag: 'Free Shipping',
-  },
-  {
-    id: 'retail-eclipse-shinobi-hoodie',
-    kind: 'retail',
-    name: 'Eclipse Shinobi Anime Hoodie',
-    characterSeries: 'Blood Moon Chronicles',
-    garmentType: 'hoodie',
-    garmentLabel: 'Hoodie',
-    description:
-      'Boxy drop-shoulder hoodie accented with ink-wash shinobi character art and a crimson eclipse crest. Pre-shrunk 400 GSM fleece with free shipping.',
-    image: IMG_ANIME_SHINOBI,
-    price: 50,
-    freeShipping: true,
-    gsm: 400,
-    sizes: APPAREL_SIZES,
-    colors: RETAIL_COLORS,
-    tag: 'Free Shipping',
-  },
-  {
-    id: 'retail-mecha-unit-sweatshirt',
-    kind: 'retail',
-    name: 'Mecha Unit 09 Anime Sweatshirt',
-    characterSeries: 'Orbital Frame Division',
-    garmentType: 'sweatshirt',
-    garmentLabel: 'Sweatshirt',
-    description:
-      'Structured heavyweight crewneck sweatshirt displaying a monochrome and neon-red Mecha Pilot cockpit panel print. Ships free directly to your door.',
-    image: IMG_ANIME_MECHA,
-    price: 50,
-    freeShipping: true,
-    gsm: 400,
-    sizes: APPAREL_SIZES,
-    colors: RETAIL_COLORS,
-    tag: 'Free Shipping',
-  },
-  {
-    id: 'retail-tokyo-drifter-sweatshirt',
-    kind: 'retail',
-    name: 'Tokyo Drifter Anime Sweatshirt',
-    characterSeries: 'Midnight Touge Edition',
-    garmentType: 'sweatshirt',
-    garmentLabel: 'Sweatshirt',
-    description:
-      'Heavyweight brushed crewneck featuring retro anime street-racer artwork in crisp silver and neon red linework with thick 2x2 ribbed cuffs. Free shipping.',
-    image: IMG_ANIME_DRIFTER,
-    price: 50,
-    freeShipping: true,
-    gsm: 400,
-    sizes: APPAREL_SIZES,
-    colors: RETAIL_COLORS,
-    tag: 'Free Shipping',
-  },
-  {
-    id: 'retail-astral-blade-sweatshirt',
-    kind: 'retail',
-    name: 'Astral Blade Anime Sweatshirt',
-    characterSeries: 'Katana Vanguard Arc',
-    garmentType: 'sweatshirt',
-    garmentLabel: 'Sweatshirt',
-    description:
-      'Tailored heavyweight crewneck printed with a silver-and-crimson Astral Swordswoman crest, engineered for warmth and everyday durability. Free shipping.',
-    image: IMG_ANIME_ASTRAL,
-    price: 50,
-    freeShipping: true,
-    gsm: 400,
-    sizes: APPAREL_SIZES,
-    colors: RETAIL_COLORS,
-    tag: 'Free Shipping',
-  },
-];
+export const RETAIL_PRODUCTS: RetailProduct[] = buildRetailCatalog();
 
 const IMG_HOODIES = '/src/assets/images/cat_hoodies_heavyweight_1797013592901.jpg';
 const IMG_SWEATSHIRTS = '/src/assets/images/cat_sweatshirts_knit_1797013592803.jpg';

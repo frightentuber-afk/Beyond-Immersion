@@ -180,6 +180,67 @@ export function collectAvailableFacets(products: StoreProduct[]): {
   return { sizes, colors };
 }
 
+export interface PaginatedSlice<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  totalItems: number;
+  startItem: number;
+  endItem: number;
+}
+
+export function paginateProducts<T>(
+  items: T[],
+  requestedPage: number,
+  pageSize: number
+): PaginatedSlice<T> {
+  const safeSize = Math.max(1, Math.floor(pageSize));
+  const totalItems = items.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
+  const page = Math.min(Math.max(1, Math.floor(requestedPage)), totalPages);
+  const startIdx = (page - 1) * safeSize;
+  const pagedItems = items.slice(startIdx, startIdx + safeSize);
+
+  return {
+    items: pagedItems,
+    page,
+    pageSize: safeSize,
+    totalPages,
+    totalItems,
+    startItem: totalItems === 0 ? 0 : startIdx + 1,
+    endItem: totalItems === 0 ? 0 : startIdx + pagedItems.length,
+  };
+}
+
+export function buildPaginationTokens(
+  currentPage: number,
+  totalPages: number
+): Array<number | 'ellipsis'> {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  const tokens: Array<number | 'ellipsis'> = [1];
+  const left = Math.max(2, currentPage - 1);
+  const right = Math.min(totalPages - 1, currentPage + 1);
+
+  if (left > 2) {
+    tokens.push('ellipsis');
+  }
+
+  for (let p = left; p <= right; p += 1) {
+    tokens.push(p);
+  }
+
+  if (right < totalPages - 1) {
+    tokens.push('ellipsis');
+  }
+
+  tokens.push(totalPages);
+  return tokens;
+}
+
 export function buildCartItemKey(
   kind: 'retail' | 'bulk',
   productId: string,

@@ -10,6 +10,7 @@ import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ProductModal } from './components/ProductModal';
 import { RetailSection } from './components/RetailSection';
+import { StoreBuilderSection } from './components/StoreBuilderSection';
 import {
   ALL_PRODUCTS,
   BULK_PRODUCTS,
@@ -252,6 +253,8 @@ function StorefrontApp() {
           />
         )}
 
+        {activePage === 'builder' && <StoreBuilderSection />}
+
         {activePage === 'account' && (
           <BulkAccountPage
             authReady={authReady}
@@ -265,7 +268,12 @@ function StorefrontApp() {
         )}
       </main>
 
-      <Footer />
+      <Footer
+        onOpenBuilder={() => {
+          setActivePage('builder');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       <ProductModal
         product={selectedProduct}

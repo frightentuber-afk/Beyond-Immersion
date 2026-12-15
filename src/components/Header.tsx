@@ -29,6 +29,7 @@ export function Header({
     { id: 'retail', label: 'Retail' },
     { id: 'bulk', label: 'Bulk Apparel' },
     { id: 'custom', label: 'Custom Orders' },
+    { id: 'builder', label: 'Site Builder' },
     { id: 'account', label: isSignedIn ? 'Bulk Account' : 'Bulk Login' },
   ];
 
@@ -54,10 +55,10 @@ export function Header({
           <span>Beyond Immersion</span>
         </a>
 
-        {/* Zone 2: 4 concise single-line nav links */}
+        {/* Zone 2: 5 concise single-line nav links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-8 text-sm font-medium"
+          className="hidden md:flex items-center gap-5 lg:gap-8 text-sm font-medium"
         >
           {navItems.map((item) => {
             const active = activePage === item.id;

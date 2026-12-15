@@ -59,7 +59,7 @@ export function RetailSection({
       <div className="flex flex-col gap-4 border-b border-[#C8CCD4]/15 pb-8 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-xs font-semibold tracking-[0.14em] text-[#FF1E2D] uppercase">
-            Retail Collection · Anime Series
+            Retail Collection · 100 Anime Designs
           </p>
           <h2
             id="retail-heading"
@@ -69,7 +69,7 @@ export function RetailSection({
           </h2>
         </div>
         <p className="max-w-md text-sm leading-relaxed text-[#B4BAC4]">
-          Every retail anime piece is $50 flat with free shipping in Black, Navy, Cream, and White. Hover any garment to zoom or open Quick View.
+          Browse 50 signature anime hoodies and 50 boxy anime sweatshirts — every piece is $50 flat with free shipping in Black, Navy, Cream, and White.
         </p>
       </div>
 

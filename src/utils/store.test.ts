@@ -5,6 +5,7 @@ import {
   addOrUpdateCartItem,
   buildOrderEmailContent,
   buildOrderMailtoHref,
+  buildPaginationTokens,
   calculateCartSummary,
   calculateUnitPrice,
   cartHasBulkItems,
@@ -12,14 +13,20 @@ import {
   encodeMimeEmailBase64Url,
   filterBulkProducts,
   filterRetailProducts,
+  paginateProducts,
   STORE_ORDER_EMAIL,
   updateCartQuantity,
   validateCheckoutForm,
   validateCustomQuoteForm,
 } from './store';
 
-test('retail products are priced at $50 flat with free shipping and 4 official colors', () => {
-  assert.equal(RETAIL_PRODUCTS.length, 6);
+test('retail products include 50 unique hoodies and 50 unique sweatshirts at $50 flat with free shipping', () => {
+  assert.equal(RETAIL_PRODUCTS.length, 100);
+  const uniqueIds = new Set(RETAIL_PRODUCTS.map((item) => item.id));
+  const uniqueNames = new Set(RETAIL_PRODUCTS.map((item) => item.name));
+  assert.equal(uniqueIds.size, 100);
+  assert.equal(uniqueNames.size, 100);
+
   for (const item of RETAIL_PRODUCTS) {
     assert.equal(item.price, 50);
     assert.equal(item.freeShipping, true);
@@ -43,10 +50,10 @@ test('bulk calculateUnitPrice scales with GSM weight and bulk quantity discounts
 
 test('retail and bulk filters isolate garments by category, size, color, and query', () => {
   const hoodies = filterRetailProducts(RETAIL_PRODUCTS, { category: 'hoodie', query: '' });
-  assert.equal(hoodies.length, 3);
+  assert.equal(hoodies.length, 50);
   const sweatshirts = filterRetailProducts(RETAIL_PRODUCTS, { category: 'sweatshirt', query: '' });
-  assert.equal(sweatshirts.length, 3);
-  const ronin = filterRetailProducts(RETAIL_PRODUCTS, { category: 'all', query: 'ronin' });
+  assert.equal(sweatshirts.length, 50);
+  const ronin = filterRetailProducts(RETAIL_PRODUCTS, { category: 'all', query: 'shadow ronin' });
   assert.equal(ronin.length, 1);
 
   const navyRetail = filterRetailProducts(RETAIL_PRODUCTS, {
@@ -55,7 +62,7 @@ test('retail and bulk filters isolate garments by category, size, color, and que
     colors: ['Navy'],
     sizes: ['XL'],
   });
-  assert.equal(navyRetail.length, 6);
+  assert.equal(navyRetail.length, 100);
 
   const bulkHoodies = filterBulkProducts(BULK_PRODUCTS, {
     category: 'winter',
@@ -182,4 +189,26 @@ test('order confirmation email targets business.beyondimmersion@gmail.com with m
     body: email.body,
   });
   assert.equal(/[+/=]/.test(encoded), false);
+});
+
+test('paginateProducts and buildPaginationTokens slice 100 retail items across 9 pages', () => {
+  const p1 = paginateProducts(RETAIL_PRODUCTS, 1, 12);
+  assert.equal(p1.page, 1);
+  assert.equal(p1.totalPages, 9);
+  assert.equal(p1.items.length, 12);
+  assert.equal(p1.startItem, 1);
+  assert.equal(p1.endItem, 12);
+
+  const p9 = paginateProducts(RETAIL_PRODUCTS, 9, 12);
+  assert.equal(p9.page, 9);
+  assert.equal(p9.items.length, 4);
+  assert.equal(p9.startItem, 97);
+  assert.equal(p9.endItem, 100);
+
+  const clamped = paginateProducts(RETAIL_PRODUCTS, 99, 12);
+  assert.equal(clamped.page, 9);
+
+  assert.deepEqual(buildPaginationTokens(1, 5), [1, 2, 3, 4, 5]);
+  assert.deepEqual(buildPaginationTokens(1, 9), [1, 2, 'ellipsis', 9]);
+  assert.deepEqual(buildPaginationTokens(5, 9), [1, 'ellipsis', 4, 5, 6, 'ellipsis', 9]);
 });

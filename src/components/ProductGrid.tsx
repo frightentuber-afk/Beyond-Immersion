@@ -1,6 +1,7 @@
-import { Check, Eye, Search, Shirt, SlidersHorizontal, X, ZoomIn } from 'lucide-react';
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import { Check, ChevronLeft, ChevronRight, Eye, Search, Shirt, SlidersHorizontal, X, ZoomIn } from 'lucide-react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { GarmentSize, StoreProduct } from '../data/catalog';
+import { buildPaginationTokens, paginateProducts } from '../utils/store';
 
 export interface CategoryFilterOption<T extends string> {
   id: T;
@@ -196,6 +197,8 @@ function ZoomableProductCard<TProduct extends StoreProduct>({
   );
 }
 
+const ITEMS_PER_PAGE = 12;
+
 export function ProductGrid<TProduct extends StoreProduct, TCategory extends string>({
   testId,
   products,
@@ -220,6 +223,30 @@ export function ProductGrid<TProduct extends StoreProduct, TCategory extends str
   onQuickView,
 }: ProductGridProps<TProduct, TCategory>) {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const gridContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const sizeKey = selectedSizes.join(',');
+  const colorKey = selectedColors.join(',');
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeCategory, sizeKey, colorKey, searchQuery, products.length]);
+
+  const pagination = paginateProducts(products, currentPage, ITEMS_PER_PAGE);
+  const paginationTokens = buildPaginationTokens(
+    pagination.page,
+    pagination.totalPages
+  );
+
+  const handlePageSelect = (nextPage: number) => {
+    const clamped = Math.min(Math.max(1, nextPage), pagination.totalPages);
+    setCurrentPage(clamped);
+    gridContainerRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
 
   const activeFilterCount =
     (activeCategory !== 'all' ? 1 : 0) +
@@ -359,7 +386,7 @@ export function ProductGrid<TProduct extends StoreProduct, TCategory extends str
   );
 
   return (
-    <div className="mt-8">
+    <div ref={gridContainerRef} className="mt-8 scroll-mt-24">
       {/* Top Toolbar: Mobile Filters Toggle + Result Count + Search */}
       <div className="flex flex-col gap-3 border-b border-[#C8CCD4]/12 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center justify-between gap-3">
@@ -376,12 +403,43 @@ export function ProductGrid<TProduct extends StoreProduct, TCategory extends str
           </button>
 
           <p className="text-xs font-medium text-[#9BA3B0]">
-            Showing{' '}
-            <span className="font-mono font-semibold text-[#F2F4F8] tabular-nums">
-              {products.length}
-            </span>{' '}
-            of{' '}
-            <span className="font-mono tabular-nums">{totalCount}</span> pieces
+            {pagination.totalItems === 0 ? (
+              <>
+                Showing{' '}
+                <span className="font-mono font-semibold text-[#F2F4F8] tabular-nums">
+                  0
+                </span>{' '}
+                of{' '}
+                <span className="font-mono tabular-nums">{totalCount}</span> pieces
+              </>
+            ) : pagination.totalPages > 1 ? (
+              <>
+                Showing{' '}
+                <span className="font-mono font-semibold text-[#F2F4F8] tabular-nums">
+                  {pagination.startItem}–{pagination.endItem}
+                </span>{' '}
+                of{' '}
+                <span className="font-mono font-semibold text-[#F2F4F8] tabular-nums">
+                  {pagination.totalItems}
+                </span>{' '}
+                pieces
+                {pagination.totalItems !== totalCount && (
+                  <>
+                    {' '}
+                    (<span className="font-mono tabular-nums">{totalCount}</span> total)
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                Showing{' '}
+                <span className="font-mono font-semibold text-[#F2F4F8] tabular-nums">
+                  {products.length}
+                </span>{' '}
+                of{' '}
+                <span className="font-mono tabular-nums">{totalCount}</span> pieces
+              </>
+            )}
           </p>
         </div>
 
@@ -482,18 +540,92 @@ export function ProductGrid<TProduct extends StoreProduct, TCategory extends str
               </button>
             </div>
           ) : (
-            <div
-              data-testid={testId}
-              className="grid grid-cols-1 gap-x-7 gap-y-11 sm:grid-cols-2 xl:grid-cols-3"
-            >
-              {products.map((product) => (
-                <ZoomableProductCard
-                  key={product.id}
-                  product={product}
-                  onQuickView={onQuickView}
-                />
-              ))}
-            </div>
+            <>
+              <div
+                data-testid={testId}
+                className="grid grid-cols-1 gap-x-7 gap-y-11 sm:grid-cols-2 xl:grid-cols-3"
+              >
+                {pagination.items.map((product) => (
+                  <ZoomableProductCard
+                    key={product.id}
+                    product={product}
+                    onQuickView={onQuickView}
+                  />
+                ))}
+              </div>
+
+              {pagination.totalPages > 1 && (
+                <nav
+                  aria-label="Catalog pagination"
+                  data-testid={`${testId}-pagination`}
+                  className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#C8CCD4]/15 pt-8 sm:flex-row"
+                >
+                  <p className="text-xs text-[#9BA3B0]">
+                    Page{' '}
+                    <span className="font-mono font-semibold text-[#F2F4F8] tabular-nums">
+                      {pagination.page}
+                    </span>{' '}
+                    of{' '}
+                    <span className="font-mono tabular-nums">
+                      {pagination.totalPages}
+                    </span>
+                  </p>
+
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={pagination.page <= 1}
+                      onClick={() => handlePageSelect(pagination.page - 1)}
+                      aria-label="Previous catalog page"
+                      className="inline-flex min-h-9 items-center gap-1 rounded-sm border border-[#C8CCD4]/20 bg-[#141417] px-3 py-1.5 text-xs font-semibold text-[#E5E7EB] transition-colors hover:border-[#FF1E2D] hover:text-[#F2F4F8] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Prev</span>
+                    </button>
+
+                    {paginationTokens.map((token, idx) =>
+                      token === 'ellipsis' ? (
+                        <span
+                          key={`ellipsis-${idx}`}
+                          aria-hidden="true"
+                          className="px-2 font-mono text-xs text-[#7E8592]"
+                        >
+                          ...
+                        </span>
+                      ) : (
+                        <button
+                          key={token}
+                          type="button"
+                          aria-label={`Page ${token}`}
+                          aria-current={
+                            pagination.page === token ? 'page' : undefined
+                          }
+                          onClick={() => handlePageSelect(token)}
+                          className={`min-h-9 min-w-9 rounded-sm border px-2.5 py-1.5 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                            pagination.page === token
+                              ? 'border-[#FF1E2D] bg-[#FF1E2D] text-[#09090B]'
+                              : 'border-[#C8CCD4]/20 bg-[#141417] text-[#E5E7EB] hover:border-[#C8CCD4]/50 hover:text-[#F2F4F8]'
+                          }`}
+                        >
+                          {token}
+                        </button>
+                      )
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={pagination.page >= pagination.totalPages}
+                      onClick={() => handlePageSelect(pagination.page + 1)}
+                      aria-label="Next catalog page"
+                      className="inline-flex min-h-9 items-center gap-1 rounded-sm border border-[#C8CCD4]/20 bg-[#141417] px-3 py-1.5 text-xs font-semibold text-[#E5E7EB] transition-colors hover:border-[#FF1E2D] hover:text-[#F2F4F8] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </nav>
+              )}
+            </>
           )}
         </div>
       </div>

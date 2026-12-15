@@ -1,4 +1,8 @@
-export function Footer() {
+interface FooterProps {
+  onOpenBuilder?: () => void;
+}
+
+export function Footer({ onOpenBuilder }: FooterProps) {
   return (
     <footer className="border-t border-[#C8CCD4]/15 bg-[#060608] text-[#B4BAC4]">
       <div className="mx-auto max-w-[1280px] px-6 py-14 lg:px-10">
@@ -72,6 +76,15 @@ export function Footer() {
             <p className="mt-3 text-sm leading-relaxed text-[#9BA3B0]">
               Free USA shipping on all listed apparel. Worldwide shipping available with international carrier rates. Card, bank wire, and cash on delivery accepted.
             </p>
+            {onOpenBuilder && (
+              <button
+                type="button"
+                onClick={onOpenBuilder}
+                className="mt-4 inline-flex text-xs font-semibold text-[#FF1E2D] underline underline-offset-4 transition-colors hover:text-[#FF424F] cursor-pointer"
+              >
+                Want a website like this? Preview Website Builder ($500) →
+              </button>
+            )}
           </div>
         </div>
 

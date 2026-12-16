@@ -21,7 +21,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Resolve Firebase Project ID from Service Account
         id: firebase_project
@@ -41,7 +41,7 @@ jobs:
 
       - name: Install dependencies and build
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Deploy to Firebase Hosting
